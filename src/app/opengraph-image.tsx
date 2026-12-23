@@ -3,7 +3,7 @@ import { pipeline } from "@/content/pipeline";
 import { site } from "@/content/site";
 
 export const dynamic = "force-static";
-export const alt = `${site.name}, ${site.role}`;
+export const alt = `${site.name} — ${site.tagline}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -18,14 +18,19 @@ export default function Image() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: "#1a1511",
-          color: "#f2eadf",
+          background: "linear-gradient(135deg, #060d1c 0%, #050a14 55%, #0a1f44 100%)",
+          color: "#eef5ff",
         }}
       >
-        <div style={{ display: "flex", fontSize: 28, color: "#7edcc0" }}>{site.availability}</div>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ display: "flex", fontSize: 24, color: "#4da6ff" }}>● {site.availability}</div>
+          <div style={{ display: "flex", fontSize: 22, color: "#8ea4c4" }}>{site.location}</div>
+        </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ fontSize: 84, letterSpacing: -2, lineHeight: 1 }}>{site.name}</div>
-          <div style={{ fontSize: 40, color: "#a8998a", marginTop: 18 }}>{site.role}</div>
+          <div style={{ fontSize: 82, fontWeight: 700, letterSpacing: -2.5, lineHeight: 1 }}>
+            {site.name}
+          </div>
+          <div style={{ fontSize: 36, color: "#8ea4c4", marginTop: 18 }}>{site.tagline}</div>
         </div>
         <div style={{ display: "flex", gap: 12 }}>
           {pipeline.map((s, i) => (
@@ -36,9 +41,9 @@ export default function Image() {
                 padding: "10px 18px",
                 borderRadius: 12,
                 fontSize: 22,
-                border: `1.5px solid ${i === pipeline.length - 1 ? "#7edcc0" : "#3a2f27"}`,
-                background: i === pipeline.length - 1 ? "#24312b" : "#231c17",
-                color: i === pipeline.length - 1 ? "#f2eadf" : "#a8998a",
+                border: `1.5px solid ${i === pipeline.length - 1 ? "#4da6ff" : "rgba(136,192,255,0.16)"}`,
+                background: i === pipeline.length - 1 ? "rgba(29,116,232,0.18)" : "#0c172b",
+                color: i === pipeline.length - 1 ? "#4da6ff" : "#8ea4c4",
               }}
             >
               {s}

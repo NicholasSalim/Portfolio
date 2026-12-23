@@ -13,9 +13,9 @@ describe("project list", () => {
     for (const p of projects) expect(existsSync(join(process.cwd(), "public", p.screenshot)), p.slug).toBe(true);
   });
 
-  it("links every project to its live site and GitHub repo", () => {
+  it("links every project to its GitHub repo and valid live site when deployed publicly", () => {
     for (const p of projects) {
-      expect(p.url, p.slug).toMatch(/^https:\/\//);
+      if (p.url) expect(p.url, p.slug).toMatch(/^https:\/\//);
       expect(p.repo, p.slug).toMatch(/^https:\/\/github\.com\//);
     }
   });

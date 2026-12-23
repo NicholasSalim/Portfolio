@@ -2,77 +2,262 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Dark is the default; [data-theme="light"] is set by the toggle. */
 :root,
-:root[data-theme="dark"] {
-  --bg: #1a1511;
-  --panel: #231c17;
-  --line: #3a2f27;
-  --fg: #f2eadf;
-  --muted: #a8998a;
-  --mint: #7edcc0;
-  --mint-ink: #10241d;
-  --lit: #24312b;
-  --glow: rgb(126 220 192 / 0.1);
+html[data-theme="dark"] {
+  --bg: #050a14;
+  --bg-elevated: #0a1324;
+  --panel: #0c172b;
+  --panel-hover: #11213d;
+  --line: rgba(136, 192, 255, 0.12);
+  --line-strong: rgba(136, 192, 255, 0.26);
+  --fg: #eef5ff;
+  --muted: #8ea4c4;
+  --ocean: #1d74e8;
+  --ocean-bright: #4da6ff;
+  --ocean-deep: #0b3c8a;
+  --ocean-ink: #f5faff;
+  --ocean-soft: rgba(29, 116, 232, 0.15);
+  --ocean-glow: rgba(29, 116, 232, 0.3);
+  --cobalt: #3b6cf6;
+  --cobalt-bright: #759cff;
+  --aqua: #0ea5e9;
+  --aqua-bright: #38bdf8;
+  --card-bg: linear-gradient(180deg, rgba(14, 27, 50, 0.8) 0%, rgba(8, 16, 32, 0.94) 100%);
+  --card-shadow-hover:
+    0 18px 50px -24px rgba(2, 8, 22, 0.9),
+    0 0 0 1px rgba(77, 166, 255, 0.18);
+  --grid-dot: rgba(136, 192, 255, 0.08);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   color-scheme: dark;
 }
 
-:root[data-theme="light"] {
-  --bg: #f3eee6;
-  --panel: #fbf8f3;
-  --line: #ddd2c4;
-  --fg: #221b15;
-  --muted: #6b5d50;
-  --mint: #1b7f65;
-  --mint-ink: #ffffff;
-  --lit: #dcefe7;
-  --glow: rgb(27 127 101 / 0.09);
+html[data-theme="light"] {
+  --bg: #f5f9ff;
+  --bg-elevated: #e8f1fc;
+  --panel: #ffffff;
+  --panel-hover: #eef5ff;
+  --line: rgba(11, 46, 102, 0.12);
+  --line-strong: rgba(11, 46, 102, 0.25);
+  --fg: #071226;
+  --muted: #42597a;
+  --ocean: #0f56c2;
+  --ocean-bright: #0c48a6;
+  --ocean-deep: #082e6e;
+  --ocean-ink: #ffffff;
+  --ocean-soft: rgba(15, 86, 194, 0.11);
+  --ocean-glow: rgba(15, 86, 194, 0.22);
+  --cobalt: #2952d9;
+  --cobalt-bright: #1f44bf;
+  --aqua: #0284c7;
+  --aqua-bright: #0369a1;
+  --card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(240, 247, 255, 0.98) 100%);
+  --card-shadow-hover:
+    0 20px 44px -20px rgba(12, 52, 120, 0.24),
+    0 0 0 1px rgba(15, 86, 194, 0.22);
+  --grid-dot: rgba(12, 62, 140, 0.1);
   color-scheme: light;
 }
 
 @theme inline {
   --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
   --color-panel: var(--panel);
+  --color-panel-hover: var(--panel-hover);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
-  --color-mint: var(--mint);
-  --color-mint-ink: var(--mint-ink);
-  --color-lit: var(--lit);
-  --font-sans: var(--font-plex);
-  --font-display: var(--font-fraunces);
+  --color-ocean: var(--ocean);
+  --color-ocean-bright: var(--ocean-bright);
+  --color-ocean-deep: var(--ocean-deep);
+  --color-ocean-ink: var(--ocean-ink);
+  --color-ocean-soft: var(--ocean-soft);
+  --color-cobalt: var(--cobalt);
+  --color-cobalt-bright: var(--cobalt-bright);
+  --color-aqua: var(--aqua);
+  --color-aqua-bright: var(--aqua-bright);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-space-grotesk);
+  --font-mono: var(--font-jetbrains-mono);
 }
 
 html {
   scroll-behavior: smooth;
+  background-color: var(--bg);
+  overflow-x: clip;
 }
 
 body {
-  background: var(--bg);
+  background-color: transparent;
   color: var(--fg);
-  font-family: var(--font-plex), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  transition: color 220ms var(--ease-out);
 }
 
 ::selection {
-  background: var(--mint);
-  color: var(--mint-ink);
+  background: var(--ocean);
+  color: var(--ocean-ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--mint);
+  outline: 2px solid var(--ocean-bright);
   outline-offset: 3px;
   border-radius: 6px;
+}
+
+/* Subtle architectural dot grid */
+.bg-kinetic-grid {
+  background-image: radial-gradient(circle at 1px 1px, var(--grid-dot) 1px, transparent 0);
+  background-size: 28px 28px;
+}
+
+/* Bento card hover glow border */
+.bento-card {
+  position: relative;
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+  transition:
+    border-color 220ms var(--ease-out),
+    background-color 220ms var(--ease-out),
+    box-shadow 260ms var(--ease-out),
+    transform 260ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bento-card:hover {
+    border-color: rgba(77, 166, 255, 0.45);
+    box-shadow: var(--card-shadow-hover);
+  }
+}
+
+/* Kinetic interactive button glow */
+.btn-kinetic {
+  position: relative;
+  transition:
+    transform 220ms var(--ease-out),
+    box-shadow 260ms var(--ease-out),
+    border-color 200ms var(--ease-out),
+    color 200ms var(--ease-out),
+    background-color 200ms var(--ease-out),
+    filter 200ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-kinetic:hover {
+    transform: translateY(-2px) scale(1.03);
+  }
+}
+
+.btn-kinetic:active {
+  transform: translateY(0) scale(0.97);
+}
+
+/* Kinetic pulse for live beacon */
+@keyframes beacon-ring {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+.animate-beacon {
+  animation: beacon-ring 2.2s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+
+@keyframes light-emit {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.95;
+  }
+  65% {
+    transform: scale(4.2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(4.2);
+    opacity: 0;
+  }
+}
+
+@keyframes light-blink {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow:
+      0 0 8px 2px rgba(77, 166, 255, 0.95),
+      0 0 18px 4px rgba(29, 116, 232, 0.65);
+  }
+  50% {
+    opacity: 0.45;
+    box-shadow:
+      0 0 3px 1px rgba(77, 166, 255, 0.45),
+      0 0 8px 2px rgba(29, 116, 232, 0.25);
+  }
+}
+
+.animate-light-emit {
+  animation: light-emit 2s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+
+.animate-light-blink {
+  animation: light-blink 2s ease-in-out infinite;
+}
+
+@keyframes scroll-nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translateY(5px);
+    opacity: 1;
+  }
+}
+
+.animate-scroll-nudge {
+  animation: scroll-nudge 1.8s var(--ease-in-out) infinite;
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  animation: marquee-scroll 36s linear infinite;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .marquee-track:hover .animate-marquee {
+    animation-play-state: paused;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+  .animate-light-emit,
+  .animate-light-blink,
+  .animate-scroll-nudge,
+  .animate-marquee {
+    animation: none !important;
   }
 }
