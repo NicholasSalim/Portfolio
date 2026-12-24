@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, CheckCircle2, Cpu } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { GitHubIcon } from "@/components/icons";
 import { Reveal, SpotlightCard } from "@/components/motion-primitives";
 import { getProjectBySlug, projects } from "@/content/projects";
@@ -36,6 +36,11 @@ export default async function ProjectDetailPage({
   const project = getProjectBySlug(slug);
   if (!project) notFound();
 
+  const featureGridClass =
+    project.features.length <= 4
+      ? "mt-6 grid gap-4 sm:grid-cols-2"
+      : "mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
+
   return (
     <div className="relative">
       <div className="bg-kinetic-grid pointer-events-none absolute inset-x-0 top-0 h-96 opacity-60 [mask-image:linear-gradient(to_bottom,black,transparent)]" />
@@ -55,7 +60,7 @@ export default async function ProjectDetailPage({
           <h1 className="mt-2 font-display text-[clamp(38px,5.2vw,68px)] leading-[1.04] font-bold tracking-tight text-fg">
             {project.name}
           </h1>
-          <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-muted">{project.blurb}</p>
+          <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-fg/80">{project.blurb}</p>
 
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <a
@@ -115,51 +120,51 @@ export default async function ProjectDetailPage({
           </a>
         </Reveal>
 
-        {/* Key Features & Tech Used */}
-        <div className="mt-12 grid gap-6 lg:grid-cols-2">
-          <Reveal direction="from-left" delay={0.06} once>
-            <SpotlightCard accent={project.accent} className="h-full p-6 sm:p-8">
-              <h2 className="font-display text-2xl font-bold tracking-tight text-fg">
-                Key Features
-              </h2>
-              <ul className="mt-5 space-y-3.5 text-sm leading-relaxed text-fg/90">
-                {project.features.map((item) => (
-                  <li key={item} className="flex items-start gap-3">
-                    <CheckCircle2
-                      className="mt-0.5 size-4 shrink-0 text-ocean-bright"
-                      aria-hidden="true"
-                    />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </SpotlightCard>
+        {/* Key Features — full-width scannable grid (no nested outer card) */}
+        <section className="mt-16">
+          <Reveal direction="from-left" once>
+            <h2 className="font-display text-2xl font-bold tracking-tight text-fg sm:text-3xl">
+              Key Features
+            </h2>
           </Reveal>
 
-          <Reveal direction="from-right" delay={0.1} once>
-            <SpotlightCard accent={project.accent} className="h-full p-6 sm:p-8">
-              <div className="flex items-center gap-2.5">
-                <Cpu className="size-5 text-ocean-bright" aria-hidden="true" />
-                <h2 className="font-display text-2xl font-bold tracking-tight text-fg">
-                  Tech Used
-                </h2>
-              </div>
-              <dl className="mt-5 space-y-4">
-                {project.tech.map((item) => (
-                  <div
-                    key={item.name}
-                    className="rounded-xl border border-line bg-bg/55 p-3.5"
-                  >
-                    <dt className="font-mono text-xs font-semibold text-ocean-bright">
-                      {item.name}
-                    </dt>
-                    <dd className="mt-1 text-sm leading-relaxed text-muted">{item.detail}</dd>
-                  </div>
-                ))}
-              </dl>
-            </SpotlightCard>
+          <ul className={featureGridClass}>
+            {project.features.map((item, i) => (
+              <li key={item.title} className="h-full">
+                <Reveal direction="from-bottom" delay={i * 0.05} once className="h-full">
+                  <SpotlightCard accent={project.accent} className="h-full p-5">
+                    <h3 className="font-display text-base font-semibold tracking-tight text-fg">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-fg/75">{item.detail}</p>
+                  </SpotlightCard>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* Tech Used — compact two-column editorial list (no cards inside cards) */}
+        <section className="mt-16">
+          <Reveal direction="from-left" once>
+            <h2 className="font-display text-2xl font-bold tracking-tight text-fg sm:text-3xl">
+              Tech Used
+            </h2>
           </Reveal>
-        </div>
+
+          <dl className="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-2">
+            {project.tech.map((item, i) => (
+              <Reveal key={item.name} direction="from-bottom" delay={i * 0.04} once>
+                <div className="border-t border-line pt-4">
+                  <dt className="font-mono text-sm font-semibold text-ocean-bright">
+                    {item.name}
+                  </dt>
+                  <dd className="mt-1.5 text-sm leading-relaxed text-fg/80">{item.detail}</dd>
+                </div>
+              </Reveal>
+            ))}
+          </dl>
+        </section>
       </article>
     </div>
   );
