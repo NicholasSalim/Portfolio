@@ -7,6 +7,7 @@ import {
   DEFAULT_THEME,
   THEME_ATTRIBUTE,
   THEME_STORAGE_KEY,
+  syncFavicon,
   type Theme,
 } from "@/lib/theme";
 import { EASE_OUT } from "./motion-primitives";
@@ -32,6 +33,7 @@ export function ThemeToggle() {
   function toggleTheme() {
     const next: Theme = isLight ? "dark" : "light";
     document.documentElement.setAttribute(THEME_ATTRIBUTE, next);
+    syncFavicon(next);
     try {
       localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch {

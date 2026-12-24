@@ -12,7 +12,6 @@ import {
   siTailwindcss,
   siTypescript,
   siVercel,
-  siVitest,
   type SimpleIcon,
 } from "simple-icons";
 
@@ -30,7 +29,6 @@ const toolLogos: SimpleIcon[] = [
   siGit,
   siGithub,
   siVercel,
-  siVitest,
 ];
 
 function BeltGroup({ duplicate = false }: { duplicate?: boolean }) {
@@ -66,6 +64,9 @@ export function ToolsBelt() {
         <h2 className="font-display text-[clamp(32px,4.2vw,52px)] leading-tight font-bold tracking-tight text-fg">
           Tools I work with
         </h2>
+        <p className="mt-3 max-w-[48ch] text-base text-muted">
+          Here are some technologies and tools I regularly use.
+        </p>
       </Reveal>
 
       <Reveal direction="from-left" delay={0.1} className="relative">

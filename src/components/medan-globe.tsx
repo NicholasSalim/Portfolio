@@ -21,8 +21,29 @@ function locationToAngles(lat: number, lng: number): [number, number] {
 // Start centered right on Indonesia / Medan
 const [MEDAN_PHI, MEDAN_THETA] = locationToAngles(MEDAN_LAT, MEDAN_LNG);
 
+function getGlobePalette() {
+  const isLight = document.documentElement.getAttribute(THEME_ATTRIBUTE) === "light";
+  return isLight
+    ? {
+        dark: 0,
+        opacity: 0.92,
+        mapBrightness: 3.5,
+        baseColor: [0.84, 0.91, 0.99] as [number, number, number],
+        markerColor: [0.06, 0.34, 0.78] as [number, number, number],
+        glowColor: [0.68, 0.84, 1.0] as [number, number, number],
+      }
+    : {
+        dark: 1,
+        opacity: 0.25,
+        mapBrightness: 8.5,
+        baseColor: [0.04, 0.14, 0.3] as [number, number, number],
+        markerColor: [0.45, 0.78, 1.0] as [number, number, number],
+        glowColor: [0.1, 0.38, 0.78] as [number, number, number],
+      };
+}
+
 export function MedanGlobe() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const mountRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
@@ -37,19 +58,34 @@ export function MedanGlobe() {
   const lastPointerRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
 
   const [isDragging, setIsDragging] = useState(false);
+  const [instanceKey, setInstanceKey] = useState(0);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
+    const mount = mountRef.current;
     const container = containerRef.current;
-    if (!canvas || !container) return;
+    if (!mount || !container) return;
 
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let width = container.offsetWidth || 540;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const isMobile = window.innerWidth < 768;
+    // Cap DPR modestly on mobile so GPU framebuffer memory stays lean
+    const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
+
+    let width = Math.max(container.offsetWidth || 360, 240);
+
+    // Create canvas imperatively so cobe's internal wrapper div never conflicts with React unmount
+    mount.innerHTML = "";
+    const canvas = document.createElement("canvas");
+    canvas.setAttribute(
+      "aria-label",
+      "Interactive 3D see-through Earth globe pinpointing Medan, Indonesia.",
+    );
+    canvas.className = "size-full touch-none opacity-0 transition-opacity duration-500 dark:mix-blend-screen";
+    mount.appendChild(canvas);
 
     const onResize = () => {
       if (containerRef.current) {
-        width = containerRef.current.offsetWidth || 540;
+        const nextWidth = containerRef.current.offsetWidth;
+        if (nextWidth > 0) width = nextWidth;
       }
     };
     window.addEventListener("resize", onResize);
@@ -59,7 +95,6 @@ export function MedanGlobe() {
       const zoomingIn = e.deltaY < 0;
       const zoomingOut = e.deltaY > 0;
 
-      // Let normal page scroll work if already at minimum zoom and scrolling down
       if (zoomingOut && targetScaleRef.current <= MIN_SCALE + 0.001) {
         return;
       }
@@ -75,26 +110,19 @@ export function MedanGlobe() {
     };
     canvas.addEventListener("wheel", onWheel, { passive: false });
 
-    const getGlobePalette = () => {
-      const isLight = document.documentElement.getAttribute(THEME_ATTRIBUTE) === "light";
-      return isLight
-        ? {
-            dark: 0,
-            opacity: 0.92,
-            mapBrightness: 3.5,
-            baseColor: [0.84, 0.91, 0.99] as [number, number, number],
-            markerColor: [0.06, 0.34, 0.78] as [number, number, number],
-            glowColor: [0.68, 0.84, 1.0] as [number, number, number],
-          }
-        : {
-            dark: 1,
-            opacity: 0.25,
-            mapBrightness: 8.5,
-            baseColor: [0.04, 0.14, 0.3] as [number, number, number],
-            markerColor: [0.45, 0.78, 1.0] as [number, number, number],
-            glowColor: [0.1, 0.38, 0.78] as [number, number, number],
-          };
+    // Recover automatically if mobile GPU evicts the WebGL context or restores from bfcache
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      setInstanceKey((k) => k + 1);
     };
+    canvas.addEventListener("webglcontextlost", onContextLost);
+
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) {
+        setInstanceKey((k) => k + 1);
+      }
+    };
+    window.addEventListener("pageshow", onPageShow);
 
     let palette = getGlobePalette();
     const themeObserver = new MutationObserver(() => {
@@ -105,18 +133,18 @@ export function MedanGlobe() {
       attributeFilter: [THEME_ATTRIBUTE],
     });
 
-    // See-through 60fps WebGL ocean globe (paired with dark:mix-blend-screen on canvas)
+    // Note: cobe v2 multiplies width & height by devicePixelRatio internally — pass CSS width directly
     const globe = createGlobe(canvas, {
       devicePixelRatio: dpr,
-      width: width * dpr,
-      height: width * dpr,
+      width,
+      height: width,
       phi: phiRef.current,
       theta: thetaRef.current,
       scale: scaleRef.current,
       dark: palette.dark,
       diffuse: 1.5,
       opacity: palette.opacity,
-      mapSamples: 32000,
+      mapSamples: isMobile ? 20000 : 32000,
       mapBrightness: palette.mapBrightness,
       mapBaseBrightness: 0.02,
       baseColor: palette.baseColor,
@@ -146,13 +174,11 @@ export function MedanGlobe() {
         velPhiRef.current *= 0.92;
         velThetaRef.current *= 0.92;
 
-        // Gentle idle rotation slows down while zoomed in
         if (!prefersReduced && Math.abs(velPhiRef.current) < 0.0008) {
           phiRef.current += 0.0016 / scaleRef.current;
         }
       }
 
-      // Smoothly interpolate zoom scale
       scaleRef.current += (targetScaleRef.current - scaleRef.current) * 0.14;
 
       globe.update({
@@ -165,12 +191,10 @@ export function MedanGlobe() {
         baseColor: palette.baseColor,
         markerColor: palette.markerColor,
         glowColor: palette.glowColor,
-        width: width * dpr,
-        height: width * dpr,
+        width,
+        height: width,
       });
 
-      // Sync blinking dot (always visible inside globe, even through the back)
-      // and label (visible ONLY when Medan is on the front side of the globe)
       const pin = pinRef.current;
       const label = labelRef.current;
       if (!anchorEl) anchorEl = findAnchor();
@@ -190,7 +214,6 @@ export function MedanGlobe() {
         if (distFromCenter < 39.2) {
           pin.style.left = anchorEl.style.left;
           pin.style.top = anchorEl.style.top;
-          // Dot stays visible through the see-through globe (slightly softer when behind)
           pin.style.opacity = isFront ? "1" : "0.52";
           if (label) {
             label.style.opacity = isFront && distFromCenter < 38 ? "1" : "0";
@@ -212,12 +235,21 @@ export function MedanGlobe() {
       window.cancelAnimationFrame(rafId);
       themeObserver.disconnect();
       canvas.removeEventListener("wheel", onWheel);
-      globe.destroy();
+      canvas.removeEventListener("webglcontextlost", onContextLost);
+      window.removeEventListener("pageshow", onPageShow);
       window.removeEventListener("resize", onResize);
-    };
-  }, []);
+      globe.destroy();
 
-  function handlePointerDown(e: React.PointerEvent<HTMLCanvasElement>) {
+      // Explicitly release the WebGL context so mobile browsers never exhaust context limits on SPA navigation
+      const gl =
+        canvas.getContext("webgl2") ??
+        canvas.getContext("webgl");
+      gl?.getExtension("WEBGL_lose_context")?.loseContext();
+      mount.innerHTML = "";
+    };
+  }, [instanceKey]);
+
+  function handlePointerDown(e: React.PointerEvent<HTMLDivElement>) {
     draggingRef.current = true;
     velPhiRef.current = 0;
     velThetaRef.current = 0;
@@ -226,7 +258,7 @@ export function MedanGlobe() {
     setIsDragging(true);
   }
 
-  function handlePointerMove(e: React.PointerEvent<HTMLCanvasElement>) {
+  function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
     if (!draggingRef.current) return;
     const dx = e.clientX - lastPointerRef.current.x;
     const dy = e.clientY - lastPointerRef.current.y;
@@ -243,7 +275,7 @@ export function MedanGlobe() {
     velThetaRef.current = dTheta * 0.5;
   }
 
-  function handlePointerUp(e: React.PointerEvent<HTMLCanvasElement>) {
+  function handlePointerUp(e: React.PointerEvent<HTMLDivElement>) {
     if (!draggingRef.current) return;
     draggingRef.current = false;
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
@@ -288,20 +320,16 @@ export function MedanGlobe() {
       {/* Fixed-size circular globe viewport — zooming magnifies the map inside without growing the circle */}
       <div
         ref={containerRef}
-        className="relative aspect-square w-full select-none"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        className={`relative aspect-square w-full touch-none select-none ${
+          isDragging ? "cursor-grabbing" : "cursor-grab"
+        }`}
         style={{ clipPath: "circle(40% at 50% 50%)" }}
       >
-        <canvas
-          ref={canvasRef}
-          aria-label="Interactive 3D see-through Earth globe pinpointing Medan, Indonesia. Drag to rotate, scroll to zoom in."
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-          className={`size-full touch-none opacity-0 transition-opacity duration-500 dark:mix-blend-screen ${
-            isDragging ? "cursor-grabbing" : "cursor-grab"
-          }`}
-        />
+        <div ref={mountRef} className="size-full" />
 
         {/* Small blinking light dot (visible front & back) + label (front only) */}
         <div
