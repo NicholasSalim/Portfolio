@@ -16,11 +16,20 @@ export function CertificationsGrid({ items }: { items: Certification[] }) {
 
   useEffect(() => {
     if (!preview) return;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setPreview(null);
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+    };
   }, [preview]);
 
   return (
@@ -92,7 +101,7 @@ export function CertificationsGrid({ items }: { items: Certification[] }) {
               exit={{ opacity: 0, transform: "scale(0.94)" }}
               transition={{ duration: 0.24, ease: EASE_OUT }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-3xl overflow-hidden rounded-2xl border border-line-strong bg-panel shadow-2xl"
+              className="relative flex max-h-[86vh] w-full max-w-[min(46rem,calc((86vh-4.5rem)*10/7))] flex-col overflow-hidden rounded-2xl border border-line-strong bg-panel shadow-2xl"
             >
               <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-3.5">
                 <div>
